@@ -21,6 +21,9 @@ FROM node:22-alpine AS serverbuild
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci
+# zod må ligge i ROT-node_modules, akkurat som lokalt: server-kilde og shared/
+# deler ETT zod-instans. To instanser ødelegger instanceof-sjekken for ZodError.
+COPY --from=frontend /app/node_modules/zod /app/node_modules/zod
 COPY server/tsconfig.json ./
 COPY server/src ./src
 COPY server/drizzle ./drizzle
@@ -33,6 +36,9 @@ ENV NODE_ENV=production
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev
+# Samme enkelt-instans-krav: kompilert dist/server og dist/shared skal begge
+# finne zod i rot-node_modules (server/node_modules har den bevisst ikke).
+COPY --from=frontend /app/node_modules/zod /app/node_modules/zod
 COPY --from=serverbuild /app/server/dist ./dist
 COPY --from=serverbuild /app/server/drizzle ./drizzle
 COPY --from=frontend /app/dist /app/frontend-dist
