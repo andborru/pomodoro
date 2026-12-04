@@ -26,6 +26,37 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Bryter med synlig tittel og beskrivelse – hele raden er klikkbar. */
+function ToggleRow({
+  id,
+  checked,
+  onChange,
+  label,
+  description,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+  description: string;
+}) {
+  const descId = `${id}-beskrivelse`;
+  return (
+    <div
+      className="flex cursor-pointer items-start justify-between gap-3"
+      onClick={() => onChange(!checked)}
+    >
+      <span className="flex flex-col gap-0.5">
+        <span className="text-sm font-medium">{label}</span>
+        <span id={descId} className="text-xs opacity-60">
+          {description}
+        </span>
+      </span>
+      <Toggle checked={checked} onChange={onChange} label={label} describedBy={descId} />
+    </div>
+  );
+}
+
 function NumberField({
   label,
   unit,
@@ -138,23 +169,29 @@ export function SettingsModal() {
 
         <Section title="Automatikk">
           <div className="flex flex-col gap-3">
-            <Toggle
+            <ToggleRow
+              id="auto-start-breaks"
               checked={settings.autoStartBreaks}
               onChange={(checked) => patch({ autoStartBreaks: checked })}
               label="Start pauser automatisk"
+              description="Pausten starter av seg selv når en fokusøkt er ferdig – du slipper å trykke."
             />
-            <Toggle
+            <ToggleRow
+              id="auto-start-focus"
               checked={settings.autoStartFocus}
               onChange={(checked) => patch({ autoStartFocus: checked })}
               label="Start neste fokusøkt automatisk"
+              description="Neste fokusøkt begynner med en gang pausen er over. Slå av for å styre tempoet selv."
             />
-            <Toggle
+            <ToggleRow
+              id="notifications"
               checked={settings.notificationsEnabled}
-              onChange={async (checked) => {
+              onChange={(checked) => {
                 patch({ notificationsEnabled: checked });
-                if (checked) setPermission(await requestNotificationPermission());
+                if (checked) void requestNotificationPermission().then(setPermission);
               }}
               label="Vis nettleservarsel når økten er ferdig"
+              description="Gir et varsel fra nettleseren – også når fanen ligger i bakgrunnen. Kan kreve tillatelse."
             />
             {settings.notificationsEnabled && permission !== 'granted' && permission !== 'unsupported' && (
               <button
