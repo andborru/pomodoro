@@ -32,8 +32,7 @@ declare module 'fastify' {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const config = options.config ?? loadConfig();
   const database = options.db ?? createDb(config.databaseUrl);
-  const mailer =
-    options.mailer ?? createResendMailer(config.resendApiKey, config.emailFrom, config.isProduction);
+  const mailer = options.mailer ?? createResendMailer(config.resendApiKey, config.emailFrom);
 
   const app = Fastify({
     logger: options.logger ?? { level: config.isProduction ? 'info' : 'warn' },

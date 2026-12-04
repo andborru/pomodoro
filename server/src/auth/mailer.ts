@@ -6,21 +6,20 @@ export interface Mailer {
 }
 
 /**
- * E-post via Resends REST-API (kun i produksjon med API-nøkkel).
- * Uten nøkkel (utvikling) logges koden til konsollen.
+ * E-post via Resends REST-API (krever RESEND_API_KEY).
+ * Uten nøkkel logges koden til konsollen/Render-loggene i stedet –
+ * praktisk i utvikling og frem til Resend er satt opp.
  */
-export function createResendMailer(apiKey: string, emailFrom: string, isProduction: boolean): Mailer {
+export function createResendMailer(apiKey: string, emailFrom: string): Mailer {
   return {
     async sendLoginCode(to, code) {
       if (apiKey === '') {
-        if (!isProduction) {
-          // Utvikling: koden logges, ingen e-posttjeneste trengs.
-          console.log(`[dev] Focusly-innloggingskode for ${to}: ${code}`);
-          return;
-        }
-        // Produksjon uten nøkkel er en konfigurasjonsfeil.
-        console.error('RESEND_API_KEY mangler – kan ikke sende innloggingskode.');
-        throw new Error('E-posttjeneste er ikke konfigurert.');
+        // Uten nøkkel logges koden i stedet for å sendes. Loggene er private,
+        // men dette er ment for utvikling/enkeltbruk – sett RESEND_API_KEY
+        // for ekte e-post.
+        console.warn('RESEND_API_KEY mangler – innloggingskoden logges i stedet for å sendes.');
+        console.log(`[kode] Focusly-innloggingskode for ${to}: ${code}`);
+        return;
       }
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
