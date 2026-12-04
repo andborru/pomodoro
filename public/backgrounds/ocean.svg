@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#233762"/>
+      <stop offset="0.4" stop-color="#6a6494"/>
+      <stop offset="0.66" stop-color="#d9916f"/>
+      <stop offset="0.78" stop-color="#f3c98e"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e5a97f"/>
+      <stop offset="0.2" stop-color="#7c6f96"/>
+      <stop offset="1" stop-color="#131f36"/>
+    </linearGradient>
+    <radialGradient id="moonglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f4eedd"/>
+      <stop offset="0.3" stop-color="#f4eedd" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#f4eedd" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="560" fill="url(#sky)"/>
+  <circle cx="420" cy="270" r="150" fill="url(#moonglow)"/>
+  <circle cx="420" cy="270" r="42" fill="#f6efdc"/>
+
+  <!-- hav -->
+  <rect x="0" y="560" width="1600" height="440" fill="url(#sea)"/>
+
+  <!-- måneskinn på vannet -->
+  <g filter="url(#soft)" fill="#f6efdc">
+    <rect x="360" y="575" width="120" height="5" rx="2.5" opacity="0.5"/>
+    <rect x="330" y="610" width="180" height="4" rx="2" opacity="0.35"/>
+    <rect x="380" y="650" width="100" height="4" rx="2" opacity="0.28"/>
+    <rect x="300" y="700" width="240" height="3" rx="1.5" opacity="0.2"/>
+  </g>
+
+  <!-- bølgebanker -->
+  <path d="M0,610 C260,640 520,590 800,620 C1080,650 1320,600 1600,630 L1600,700 L0,700 Z" fill="#5c5a82" opacity="0.55"/>
+  <path d="M0,690 C300,720 560,670 820,700 C1100,730 1360,680 1600,710 L1600,780 L0,780 Z" fill="#3d3f63" opacity="0.7"/>
+  <path d="M0,770 C280,800 540,750 840,780 C1120,810 1380,760 1600,790 L1600,880 L0,880 Z" fill="#262c4a" opacity="0.85"/>
+  <path d="M0,860 C300,895 580,840 900,875 C1180,905 1400,850 1600,885 L1600,1000 L0,1000 Z" fill="#131a30"/>
+
+  <!-- skum -->
+  <g stroke="#e8e3f0" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.28">
+    <path d="M100,700 C240,716 380,684 520,702"/>
+    <path d="M700,782 C840,798 980,766 1120,784"/>
+    <path d="M200,862 C360,880 520,848 680,866"/>
+    <path d="M1050,874 C1200,892 1350,860 1500,878"/>
+  </g>
+</svg>

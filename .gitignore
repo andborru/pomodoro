@@ -1,0 +1,14 @@
+# Avhengigheter og byggeprodukter
+node_modules/
+dist/
+server/dist/
+
+# Miljø og hemmeligheter – ALDRI inn i git
+.env
+server/.env
+
+# Logger og midlertidig
+*.log
+.vite/
+test-results/
+playwright-report/

@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/* Mørk modus styres med .dark-klassen på <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply antialiased;
+  }
+
+  /* Tydelig fokusmarkering for tastaturnavigasjon. */
+  :focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Glassmorfisme-paneler over bakgrunnen. */
+  .glass {
+    @apply rounded-3xl border border-white/50 bg-white/55 shadow-2xl shadow-slate-900/15 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/45 dark:shadow-black/40;
+  }
+
+  .glass-sm {
+    @apply rounded-2xl border border-white/50 bg-white/55 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/45;
+  }
+}

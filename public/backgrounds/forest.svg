@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9c6c9"/>
+      <stop offset="0.45" stop-color="#e6cdb1"/>
+      <stop offset="1" stop-color="#f6e2c4"/>
+    </linearGradient>
+    <radialGradient id="sunglow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff4dc" stop-opacity="0.9"/>
+      <stop offset="0.4" stop-color="#ffe9c4" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e9dc" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#f3e9dc" stop-opacity="0"/>
+    </linearGradient>
+    <path id="pine" d="M0,-170 L22,-110 L14,-110 L31,-60 L20,-60 L39,0 L-39,0 L-20,-60 L-31,-60 L-14,-110 L-22,-110 Z"/>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="420" cy="470" r="260" fill="url(#sunglow)"/>
+
+  <!-- fjerneste treverk i disen -->
+  <g fill="#9fb4b6" filter="url(#soft)">
+    <use href="#pine" transform="translate(80,760) scale(1.05)"/>
+    <use href="#pine" transform="translate(230,780) scale(1.25)"/>
+    <use href="#pine" transform="translate(390,750) scale(0.95)"/>
+    <use href="#pine" transform="translate(530,775) scale(1.15)"/>
+    <use href="#pine" transform="translate(700,760) scale(1.0)"/>
+    <use href="#pine" transform="translate(880,785) scale(1.3)"/>
+    <use href="#pine" transform="translate(1060,755) scale(1.0)"/>
+    <use href="#pine" transform="translate(1230,780) scale(1.2)"/>
+    <use href="#pine" transform="translate(1400,760) scale(1.05)"/>
+    <use href="#pine" transform="translate(1550,790) scale(1.3)"/>
+  </g>
+  <rect x="0" y="730" width="1600" height="80" fill="url(#fog)" opacity="0.7"/>
+
+  <!-- mellomlag -->
+  <g fill="#7c988f">
+    <use href="#pine" transform="translate(30,860) scale(1.5)"/>
+    <use href="#pine" transform="translate(200,880) scale(1.7)"/>
+    <use href="#pine" transform="translate(420,850) scale(1.4)"/>
+    <use href="#pine" transform="translate(640,885) scale(1.75)"/>
+    <use href="#pine" transform="translate(860,855) scale(1.45)"/>
+    <use href="#pine" transform="translate(1090,885) scale(1.7)"/>
+    <use href="#pine" transform="translate(1320,850) scale(1.5)"/>
+    <use href="#pine" transform="translate(1540,890) scale(1.8)"/>
+  </g>
+  <rect x="0" y="800" width="1600" height="70" fill="url(#fog)" opacity="0.5"/>
+
+  <!-- forlag -->
+  <g fill="#51696b">
+    <use href="#pine" transform="translate(120,1010) scale(2.2)"/>
+    <use href="#pine" transform="translate(400,1040) scale(2.5)"/>
+    <use href="#pine" transform="translate(760,1020) scale(2.3)"/>
+    <use href="#pine" transform="translate(1120,1050) scale(2.6)"/>
+    <use href="#pine" transform="translate(1440,1025) scale(2.3)"/>
+  </g>
+  <rect x="0" y="880" width="1600" height="60" fill="url(#fog)" opacity="0.35"/>
+</svg>
