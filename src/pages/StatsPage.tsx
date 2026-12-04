@@ -1,6 +1,7 @@
 import { StatCards } from '../components/StatCards';
 import { BarChartCard } from '../components/BarChartCard';
 import { ActivityHeatmap } from '../components/ActivityHeatmap';
+import { LeaderboardCard } from '../components/LeaderboardCard';
 import { SessionHistory } from '../components/SessionHistory';
 
 export function StatsPage() {
@@ -11,6 +12,7 @@ export function StatsPage() {
         <BarChartCard />
         <ActivityHeatmap />
       </div>
+      <LeaderboardCard />
       <SessionHistory />
     </div>
   );

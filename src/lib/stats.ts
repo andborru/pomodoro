@@ -1,11 +1,17 @@
 /** Rene statistikkfunksjoner over fokusøkter. Alt kan enhetstestes. */
 
-import { addDays, format, startOfDay, startOfMonth, startOfWeek, subDays } from 'date-fns';
+import { addDays, addWeeks, format, startOfDay, startOfMonth, startOfWeek, subDays } from 'date-fns';
 import { nb } from 'date-fns/locale';
 import type { FocusSession } from '../types';
 
 export function dateKey(date: number | Date): string {
   return format(date, 'yyyy-MM-dd');
+}
+
+/** Fra/til-datoer (yyyy-MM-dd) for uken `weekOffset` fra nå: mandag–søndag. */
+export function weekRange(now: Date = new Date(), weekOffset = 0): { from: string; to: string } {
+  const mandag = addWeeks(startOfWeek(now, { weekStartsOn: 1 }), weekOffset);
+  return { from: dateKey(mandag), to: dateKey(addDays(mandag, 6)) };
 }
 
 /** Totalt sekunder per dato (yyyy-MM-dd). */

@@ -12,11 +12,31 @@ import {
   secondsThisWeek,
   secondsToday,
   totalSeconds,
+  weekRange,
 } from './stats';
 import type { FocusSession } from '../types';
 
 /** Onsdag 2. desember 2026, 15:00 lokal tid. */
 const NOW = new Date(2026, 11, 2, 15, 0, 0);
+
+describe('weekRange', () => {
+  it('gir mandag–søndag for inneværende uke', () => {
+    expect(weekRange(NOW, 0)).toEqual({ from: '2026-11-30', to: '2026-12-06' });
+  });
+
+  it('håndterer søndag som sist dag (samme uke som mandagen seks dager før)', () => {
+    const søndag = new Date(2026, 11, 6, 23, 0, 0);
+    expect(weekRange(søndag, 0)).toEqual({ from: '2026-11-30', to: '2026-12-06' });
+  });
+
+  it('kan gå tilbake til forrige uke', () => {
+    expect(weekRange(NOW, -1)).toEqual({ from: '2026-11-23', to: '2026-11-29' });
+  });
+
+  it('kan gå flere uker tilbake', () => {
+    expect(weekRange(NOW, -3)).toEqual({ from: '2026-11-09', to: '2026-11-15' });
+  });
+});
 
 function makeSession(date: string, durationSeconds: number, taskId?: string): FocusSession {
   const startedAt = new Date(`${date}T12:00:00`).getTime();

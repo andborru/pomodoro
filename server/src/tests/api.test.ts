@@ -8,7 +8,7 @@ import { createDb } from '../db/index.js';
 import { loginCodes, users } from '../db/schema.js';
 import type { AppConfig } from '../config.js';
 import type { Mailer } from '../auth/mailer.js';
-import { mondayOfDateString, todayInTimezone } from '../lib/local-date.js';
+import { addDaysToDateString, mondayOfDateString, todayInTimezone } from '../lib/local-date.js';
 import { TEST_DATABASE_URL } from './constants.js';
 
 const captured: { to: string; code: string }[] = [];
@@ -431,6 +431,93 @@ describe('statistikk', () => {
     const forventetDato = todayInTimezone('Europe/Oslo');
     const dag = res.body.days.find((d: { date: string }) => d.date === forventetDato);
     expect(dag).toEqual({ date: forventetDato, totalSeconds: 300, sessionCount: 1 });
+  });
+});
+
+describe('leaderboard', () => {
+  it('krever innlogging', async () => {
+    const res = await supertest(server).get('/api/stats/leaderboard');
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('avviser ugyldige perioder', async () => {
+    const cookie = await login('leder-a@eksempel.no');
+    const fraTil = await supertest(server)
+      .get('/api/stats/leaderboard?from=2026-12-04&to=2026-12-01')
+      .set('Cookie', cookie);
+    expect(fraTil.statusCode).toBe(400);
+    const forLang = await supertest(server)
+      .get('/api/stats/leaderboard?from=2026-11-01&to=2026-12-04')
+      .set('Cookie', cookie);
+    expect(forLang.statusCode).toBe(400);
+  });
+
+  it('rangerer alle brukere etter fokustid i perioden, med navn og egen plassering', async () => {
+    // Bruker en fast uke tre uker tilbake – der skriver ingen andre tester.
+    const iDag = todayInTimezone('Europe/Oslo');
+    const mandag = addDaysToDateString(mondayOfDateString(iDag), -21);
+    const søndag = addDaysToDateString(mandag, 6);
+    // Midt på dagen med fast offset gir riktig lokal dato hele året.
+    const kl = (dato: string) => Date.parse(`${dato}T12:00:00+01:00`);
+
+    const cookieA = await login('leder-a@eksempel.no');
+    const cookieB = await login('leder-b@eksempel.no');
+    await supertest(server).patch('/api/me').set('Cookie', cookieB).send({ displayName: 'Balder' });
+    const cookieC = await login('leder-c@eksempel.no');
+
+    await supertest(server)
+      .post('/api/sessions')
+      .set('Cookie', cookieA)
+      .send(lagØktInput(kl(mandag), 1800));
+    await supertest(server)
+      .post('/api/sessions')
+      .set('Cookie', cookieA)
+      .send(lagØktInput(kl(addDaysToDateString(mandag, 1)), 1200));
+    await supertest(server)
+      .post('/api/sessions')
+      .set('Cookie', cookieB)
+      .send(lagØktInput(kl(mandag), 4800));
+    // Utenfor perioden: skal ikke telle.
+    await supertest(server)
+      .post('/api/sessions')
+      .set('Cookie', cookieC)
+      .send(lagØktInput(kl(addDaysToDateString(mandag, 7)), 3600));
+
+    const res = await supertest(server)
+      .get(`/api/stats/leaderboard?from=${mandag}&to=${søndag}`)
+      .set('Cookie', cookieA);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.from).toBe(mandag);
+    expect(res.body.to).toBe(søndag);
+
+    // Sortert etter tid, navn fra displayName og e-post-prefiks.
+    expect(res.body.entries).toHaveLength(2);
+    expect(res.body.entries[0]).toMatchObject({
+      rank: 1,
+      name: 'Balder',
+      totalSeconds: 4800,
+      sessionCount: 1,
+    });
+    expect(res.body.entries[1]).toMatchObject({
+      rank: 2,
+      name: 'leder-a',
+      totalSeconds: 3000,
+      sessionCount: 2,
+    });
+    expect(res.body.me).toEqual({ rank: 2, totalSeconds: 3000, sessionCount: 2 });
+
+    // Aldri full e-post-adresse i svaret.
+    expect(JSON.stringify(res.body)).not.toContain('eksempel.no');
+  });
+
+  it('default er inneværende uke (mandag til i dag)', async () => {
+    const cookie = await login('leder-d@eksempel.no');
+    const res = await supertest(server).get('/api/stats/leaderboard').set('Cookie', cookie);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.from).toBe(mondayOfDateString(todayInTimezone('Europe/Oslo')));
+    expect(res.body.to).toBe(todayInTimezone('Europe/Oslo'));
+    expect(Array.isArray(res.body.entries)).toBe(true);
+    expect(res.body.me === null || typeof res.body.me.rank === 'number').toBe(true);
   });
 });
 

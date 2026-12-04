@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, asc, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { AppError } from '../lib/errors.js';
-import { addDaysToDateString, localDateInTimezone, todayInTimezone } from '../lib/local-date.js';
+import { addDaysToDateString, localDateInTimezone, mondayOfDateString, todayInTimezone } from '../lib/local-date.js';
 import { computeSummary } from '../lib/summary.js';
 import type { Db } from '../db/index.js';
 import { focusSessions, settings, tasks, users } from '../db/schema.js';
@@ -425,6 +425,65 @@ export async function registerProtectedRoutes(app: FastifyInstance): Promise<voi
       .where(eq(focusSessions.userId, request.user.id))
       .groupBy(focusSessions.localDate);
     return computeSummary({ days: rows, today: todayInTimezone(request.user.timezone) });
+  });
+
+  /**
+   * Global topp-liste: mest fokustid i perioden på tvers av alle brukere.
+   * Default periode er inneværende uke (mandag og frem til i dag).
+   * Navnet er displayName hvis satt – ellers lokal-delen av e-posten.
+   * Full e-post-adresse eksponeres aldri.
+   */
+  app.get('/api/stats/leaderboard', async (request) => {
+    const query = sessionRangeQuerySchema.parse(request.query);
+    const today = todayInTimezone(request.user.timezone);
+    const to = query.to ?? today;
+    const from = query.from ?? mondayOfDateString(to);
+    if (from > to) throw new AppError('INVALID_INPUT', 'from må være før eller lik to.');
+    const spanDays = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+    if (spanDays > 31) {
+      throw new AppError('INVALID_INPUT', 'Perioden kan være maks 31 dager.');
+    }
+
+    // rank() over summen gir konkurranserangering (delt plass ved lik tid).
+    const rows = await app.db
+      .select({
+        userId: focusSessions.userId,
+        name: sql<string>`coalesce(nullif(${users.displayName}, ''), split_part(${users.email}, '@', 1))`,
+        totalSeconds: sql<number>`coalesce(sum(${focusSessions.durationSeconds}), 0)::int`,
+        sessionCount: sql<number>`count(*)::int`,
+        rank: sql<number>`rank() over (order by sum(${focusSessions.durationSeconds}) desc)::int`,
+      })
+      .from(focusSessions)
+      .innerJoin(users, eq(users.id, focusSessions.userId))
+      .where(and(gte(focusSessions.localDate, from), lte(focusSessions.localDate, to)))
+      .groupBy(focusSessions.userId, users.displayName, users.email);
+
+    const active = rows
+      .filter((row) => row.totalSeconds > 0)
+      .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, 'nb'));
+    const entries = active
+      .filter((row) => row.rank <= 10)
+      .map(({ rank, userId, name, totalSeconds, sessionCount }) => ({
+        rank,
+        userId,
+        name,
+        totalSeconds,
+        sessionCount,
+      }));
+    const mine = active.find((row) => row.userId === request.user.id);
+    return {
+      from,
+      to,
+      entries,
+      me:
+        mine == null
+          ? null
+          : {
+              rank: mine.rank,
+              totalSeconds: mine.totalSeconds,
+              sessionCount: mine.sessionCount,
+            },
+    };
   });
 
   /* ----- /api/export og /api/import ----- */

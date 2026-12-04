@@ -136,6 +136,32 @@ export const statsSummarySchema = z.object({
 });
 export type StatsSummaryDto = z.infer<typeof statsSummarySchema>;
 
+export const leaderboardEntrySchema = z.object({
+  rank: z.number().int().min(1),
+  userId: uuidSchema,
+  /** displayName hvis satt, ellers lokal-delen av e-posten. Aldri full e-post. */
+  name: z.string().min(1).max(60),
+  totalSeconds: z.number().int().min(0),
+  sessionCount: z.number().int().min(0),
+});
+export type LeaderboardEntryDto = z.infer<typeof leaderboardEntrySchema>;
+
+export const leaderboardResponseSchema = z.object({
+  from: dateStringSchema,
+  to: dateStringSchema,
+  /** Topp 10 i perioden, sortert etter fokustid. */
+  entries: z.array(leaderboardEntrySchema),
+  /** Egen plassering – også utenfor topp 10. Null uten økter i perioden. */
+  me: z
+    .object({
+      rank: z.number().int().min(1),
+      totalSeconds: z.number().int().min(0),
+      sessionCount: z.number().int().min(0),
+    })
+    .nullable(),
+});
+export type LeaderboardResponseDto = z.infer<typeof leaderboardResponseSchema>;
+
 /* ---------- Bruker og autentisering ---------- */
 
 export const userSchema = z.object({

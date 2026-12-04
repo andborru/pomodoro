@@ -10,6 +10,7 @@ import type {
   FocusSessionDto,
   FocusSessionPatchDto,
   ImportDto,
+  LeaderboardResponseDto,
   MePatchDto,
   MeResponseDto,
   SettingsDto,
@@ -186,6 +187,16 @@ export const api = {
 
   /* statistikk (aggregert i databasen) */
   getStatsSummary: () => request<StatsSummaryDto>('/api/stats/summary', 'GET'),
+  getStatsLeaderboard: (from?: string, to?: string) => {
+    const params = new URLSearchParams();
+    if (from != null) params.set('from', from);
+    if (to != null) params.set('to', to);
+    const query = params.toString();
+    return request<LeaderboardResponseDto>(
+      `/api/stats/leaderboard${query.length > 0 ? `?${query}` : ''}`,
+      'GET',
+    );
+  },
   getStatsDaily: (from?: string, to?: string) => {
     const params = new URLSearchParams();
     if (from != null) params.set('from', from);
