@@ -9,7 +9,7 @@ import { ZodError } from 'zod';
 import { AppError, errorBody } from './lib/errors.js';
 import { createDb, type Db } from './db/index.js';
 import { loadConfig, type AppConfig } from './config.js';
-import { createResendMailer, registerMailer, type Mailer } from './auth/mailer.js';
+import { createMailer, registerMailer, type Mailer } from './auth/mailer.js';
 import { registerAuthRoutes } from './auth/routes.js';
 import { registerHealthRoutes } from './routes/health.js';
 import { registerProtectedRoutes } from './routes/protected.js';
@@ -32,7 +32,7 @@ declare module 'fastify' {
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
   const config = options.config ?? loadConfig();
   const database = options.db ?? createDb(config.databaseUrl);
-  const mailer = options.mailer ?? createResendMailer(config.resendApiKey, config.emailFrom);
+  const mailer = options.mailer ?? createMailer(config);
 
   const app = Fastify({
     logger: options.logger ?? { level: config.isProduction ? 'info' : 'warn' },

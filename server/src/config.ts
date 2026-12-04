@@ -24,6 +24,8 @@ const envSchema = z.object({
     .optional()
     .transform((value) => (value == null || value === '' ? undefined : value === 'true')),
   RESEND_API_KEY: z.string().optional().default(''),
+  /** Brevo (gratisplan: kan levere til alle mottakere fra verifisert avsender). */
+  BREVO_API_KEY: z.string().optional().default(''),
   EMAIL_FROM: z.string().default('Focusly <onboarding@resend.dev>'),
   REQUEST_CODE_MAX: z.coerce.number().int().min(1).default(5),
   REQUEST_CODE_WINDOW_MIN: z.coerce.number().int().min(1).default(10),
@@ -50,6 +52,7 @@ export interface AppConfig {
   frontendOrigins: string[];
   cookieSecure: boolean;
   resendApiKey: string;
+  brevoApiKey: string;
   emailFrom: string;
   requestCodeMax: number;
   requestCodeWindowMin: number;
@@ -77,6 +80,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       .filter((origin) => origin.length > 0),
     cookieSecure: parsed.COOKIE_SECURE ?? isProduction,
     resendApiKey: parsed.RESEND_API_KEY,
+    brevoApiKey: parsed.BREVO_API_KEY,
     emailFrom: parsed.EMAIL_FROM,
     requestCodeMax: parsed.REQUEST_CODE_MAX,
     requestCodeWindowMin: parsed.REQUEST_CODE_WINDOW_MIN,
