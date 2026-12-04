@@ -16,7 +16,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
  *   S – hopp over
  *   Z – zen-modus
  *   F – fullskjerm
- *   Esc – lukk modal / avslutt zen
+ *   Esc – lukk modal / avslutt zen / tilbake fra statistikk
  */
 export function useHotkeys(): void {
   useEffect(() => {
@@ -31,6 +31,7 @@ export function useHotkeys(): void {
       if (event.key === 'Escape') {
         if (ui.modal != null) ui.closeModal();
         else if (ui.zenMode) ui.setZen(false);
+        else if (ui.page === 'stats') ui.setPage('main');
         return;
       }
 
