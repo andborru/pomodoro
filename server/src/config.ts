@@ -8,6 +8,13 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1).default('postgres://focusly:focusly@localhost:5432/focusly'),
+  /**
+   * Direkte (unpooled) tilkobling til samme database. Neon-skillen: migrering
+   * skal ALDRI gå via PgBouncer (transaction mode bryter sesjonsbaserte
+   * operasjoner) – app-trafikk kan derimot bruke den poolede DATABASE_URL.
+   * Uten denne brukes DATABASE_URL til begge deler (f.eks. lokal docker-postgres).
+   */
+  DATABASE_URL_UNPOOLED: z.string().optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   HOST: z.string().default('127.0.0.1'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -53,6 +60,8 @@ export interface AppConfig {
   runMigrations: boolean;
   /** Prod/Docker: mappen med bygget frontend som serveres statisk. */
   staticDistDir?: string;
+  /** Direkte tilkobling for migrering (Neon: utenfor PgBouncer). Utsettes til DATABASE_URL. */
+  migrationDatabaseUrl?: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -77,5 +86,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     trustProxy: parsed.TRUST_PROXY,
     runMigrations: parsed.RUN_MIGRATIONS,
     staticDistDir: parsed.STATIC_DIR,
+    migrationDatabaseUrl: parsed.DATABASE_URL_UNPOOLED ?? parsed.DATABASE_URL,
   };
 }

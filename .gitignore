@@ -5,6 +5,7 @@ server/dist/
 
 # Miljø og hemmeligheter – ALDRI inn i git
 .env
+.env.local
 server/.env
 
 # Logger og midlertidig
@@ -12,3 +13,4 @@ server/.env
 .vite/
 test-results/
 playwright-report/
+.neon

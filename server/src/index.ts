@@ -15,7 +15,7 @@ async function main(): Promise<void> {
     if (migrationsFolder == null) {
       throw new Error('Finner ikke drizzle-migrasjoner (server/drizzle).');
     }
-    await migrateAndClose(config.databaseUrl, migrationsFolder);
+    await migrateAndClose(config.migrationDatabaseUrl ?? config.databaseUrl, migrationsFolder);
   }
   const app = await buildApp({ config });
   await app.listen({ port: config.port, host: config.host });
