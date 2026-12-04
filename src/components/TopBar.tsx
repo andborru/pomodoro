@@ -18,8 +18,7 @@ import { toggleFullscreen } from '../lib/fullscreen';
 
 export function TopBar() {
   const page = useUiStore((s) => s.page);
-  const setPage = useUiStore((s) => s.setPage);
-  const openModal = useUiStore((s) => s.openModal);
+  const setPage = useUiStore((s) => s.setPage);  const openModal = useUiStore((s) => s.openModal);
   const toggleZen = useUiStore((s) => s.toggleZen);
   const theme = useSettingsStore((s) => s.settings.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
@@ -28,13 +27,19 @@ export function TopBar() {
 
   return (
     <header className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6">
-      <div className="flex items-center gap-2.5">
+      <button
+        type="button"
+        onClick={() => setPage('main')}
+        title="Til hovedsiden"
+        aria-label="Focusly – til hovedsiden"
+        className="-mx-1.5 flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 dark:hover:bg-white/5"
+      >
         <FocuslyLogo size={30} />
-        <div>
-          <p className="text-lg font-semibold leading-none tracking-tight">Focusly</p>
-          <p className="text-[11px] leading-tight opacity-60">fokus · oppgaver · ro</p>
-        </div>
-      </div>
+        <span>
+          <span className="block text-lg font-semibold leading-none tracking-tight">Focusly</span>
+          <span className="block text-[11px] leading-tight opacity-60">fokus · oppgaver · ro</span>
+        </span>
+      </button>
 
       <div className="flex min-w-0 items-center gap-2">
         {email.length > 0 && (
