@@ -6,6 +6,19 @@ import { FocuslyLogo } from '../components/icons';
 /** Sekunder før «Send ny kode» blir tilgjengelig igjen. */
 const RESEND_COOLDOWN_SECONDS = 45;
 
+/**
+ * Sekunder med låsing etter rate-limit (429). Serveren tillater maks 5 koder
+ * per 10 min per IP og 3 per 10 min per e-post – og blokkerte forsøk teller
+ * også med. Å prøve ofte forlenger derfor bare sperringen, så knappen låses
+ * til vinduet garantert har passert.
+ */
+const RATE_LIMIT_COOLDOWN_SECONDS = 600;
+
+/** Kompakt nedtellingstekst: «om 42 s» eller «om 10 min». */
+function cooldownLabel(seconds: number): string {
+  return seconds > 90 ? `om ${Math.ceil(seconds / 60)} min` : `om ${seconds} s`;
+}
+
 export function LoginPage() {
   const status = useAuthStore((s) => s.status);
   const init = useAuthStore((s) => s.init);
@@ -26,6 +39,7 @@ export function LoginPage() {
   }, [cooldown]);
 
   const requestCode = async (): Promise<void> => {
+    if (busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -33,6 +47,10 @@ export function LoginPage() {
       setStep('code');
       setCooldown(RESEND_COOLDOWN_SECONDS);
     } catch (err) {
+      if (err instanceof ApiError && err.status === 429) {
+        // Rate-limit: videre forsøk forlenger bare sperringen (se konstanten).
+        setCooldown(RATE_LIMIT_COOLDOWN_SECONDS);
+      }
       setError(err instanceof ApiError ? err.message : 'Noe gikk galt. Prøv igjen.');
     } finally {
       setBusy(false);
@@ -114,10 +132,14 @@ export function LoginPage() {
               )}
               <button
                 type="submit"
-                disabled={busy || email.trim().length === 0}
+                disabled={busy || cooldown > 0 || email.trim().length === 0}
                 className="rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-50"
               >
-                {busy ? 'Sender kode …' : 'Send innloggingskode'}
+                {busy
+                  ? 'Sender kode …'
+                  : cooldown > 0
+                    ? `Prøv igjen ${cooldownLabel(cooldown)}`
+                    : 'Send innloggingskode'}
               </button>
             </form>
           </>
@@ -162,7 +184,9 @@ export function LoginPage() {
                     setStep('email');
                     setCode('');
                     setError(null);
-                    setCooldown(0);
+                    // Behold rate-limit-låsen (600 s) – kun den korte
+                    // resend-nedtellingen nullstilles.
+                    setCooldown((value) => (value > RESEND_COOLDOWN_SECONDS ? value : 0));
                   }}
                   className="opacity-70 underline underline-offset-2 transition hover:opacity-100"
                 >
@@ -170,7 +194,7 @@ export function LoginPage() {
                 </button>
                 {cooldown > 0 ? (
                   <span className="opacity-50" aria-live="polite">
-                    Ny kode om {cooldown} s
+                    Ny kode {cooldownLabel(cooldown)}
                   </span>
                 ) : (
                   <button
