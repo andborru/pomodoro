@@ -24,6 +24,9 @@ RUN npm ci
 # zod må ligge i ROT-node_modules, akkurat som lokalt: server-kilde og shared/
 # deler ETT zod-instans. To instanser ødelegger instanceof-sjekken for ZodError.
 COPY --from=frontend /app/node_modules/zod /app/node_modules/zod
+# Rotens package.json ("type": "module") må ligge OVER shared/ – uten den
+# kompilerte NodeNext shared-filene som CommonJS, og ESM-importene krasjer.
+COPY package.json /app/package.json
 COPY server/tsconfig.json ./
 COPY server/src ./src
 COPY server/drizzle ./drizzle
